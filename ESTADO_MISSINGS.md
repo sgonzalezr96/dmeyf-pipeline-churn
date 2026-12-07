@@ -1,14 +1,14 @@
 # Estado de la evaluación de faltantes
 
-Actualizado 2026-12-07 17:38:45 UTC.
+Actualizado 2026-12-07 17:43:51 UTC.
 
-Servicio de continuación: failed (failed).
+Servicio de continuación: active (running).
 Tiempo restante: sin estimación confiable.
 
 ## Control A
 
 Última etapa completada: 202004.
-Estado: 202005 pendiente de confirmación.
+Estado: 202005 en curso.
 
 | Etapa | Segundos | Pico RSS (KiB) | Salida | Límite de 900 s |
 | --- | ---: | ---: | ---: | --- |
