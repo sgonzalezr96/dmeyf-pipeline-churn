@@ -14,4 +14,4 @@ Sin pruebas completas.
 
 ## Estado de la corrida
 
-El control A está en curso. La comparación de 2019 empezará tras completar la simulación base de enero a junio de 2020. Luego se medirán indicadores y Ridge en los mismos seis meses. La selección usa exclusivamente 2019.
+El control A completó enero a abril de 2020. Se retoma desde mayo con los modelos y las mediciones existentes. Quedan pendientes la comparación de 2019 y la operación de indicadores y Ridge.
