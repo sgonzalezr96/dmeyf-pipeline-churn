@@ -1,8 +1,8 @@
 # Estado de la evaluación de faltantes
 
-Actualizado 2026-12-07 16:57:44 UTC.
+Actualizado 2026-12-07 17:38:45 UTC.
 
-Servicio de continuación: active (running).
+Servicio de continuación: failed (failed).
 Tiempo restante: sin estimación confiable.
 
 ## Control A
