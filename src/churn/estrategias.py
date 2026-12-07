@@ -16,6 +16,7 @@ import numpy as np
 
 from .config import CFG, P, NUM_THREADS, rango
 from .datos import cargar_variables
+from . import faltantes
 
 PARAMS_FIJOS = {
     "objective": "binary", "boosting": "gbdt", "bagging_freq": 1, "max_depth": -1,
@@ -93,6 +94,7 @@ class Estrategia:
         self.hiperparametros = {**CFG["modelo"]["hiperparametros"], **cfg.get("hiperparametros", {})}
         self.iteraciones = cfg.get("iteraciones", CFG["modelo"]["iteraciones"])
         self.escalar_min_data = cfg.get("escalar_min_data", True)
+        self.faltantes = CFG["modelo"].get("faltantes", "control")
         self.dir = P.modelos / nombre
 
     # --- versiones guardadas -------------------------------------------------------------
@@ -126,12 +128,16 @@ class Estrategia:
         y = ids["clase_ternaria"].isin(self.positivos).to_numpy()
         version = self.dir / f"v{datetime.now():%Y%m%d_%H%M%S}_{meses[-1]}"
         version.mkdir(parents=True, exist_ok=True)
+        estado_faltantes = faltantes.ajustar(X, features, self.faltantes)
+        X, features_modelo = faltantes.transformar(X, features, estado_faltantes)
         _, importancia, filas_por_semilla = entrenar_modelos(
-            X, y, ids["clase_ternaria"].to_numpy(), self.cfg_entrenamiento(), features=features, destino=version)
+            X, y, ids["clase_ternaria"].to_numpy(), self.cfg_entrenamiento(), features=features_modelo, destino=version)
         filas_medias = int(round(np.mean([v["filas"] for v in filas_por_semilla.values()])))
         meta = {"estrategia": self.nombre, "meses": meses, "features": features, "semillas": self.semillas,
                 "filas": filas_medias, "filas_por_semilla": filas_por_semilla,
                 "segundos": time.perf_counter() - t0}
+        if estado_faltantes is not None:
+            meta["faltantes"] = estado_faltantes
         (version / "meta.json").write_text(json.dumps(meta))
         con.execute("INSERT INTO modelos VALUES (?, ?, ?, ?, ?, now())",
                     [self.nombre, version.name, f"{meses[0]}-{meses[-1]}", filas_medias, meta["segundos"]])
@@ -142,6 +148,7 @@ class Estrategia:
         version = self.version_actual()
         meta = self.meta_actual()
         ids, X, _ = cargar_variables(self.tipo, [mes], features=meta["features"])
+        X, _ = faltantes.transformar(X, meta["features"], meta.get("faltantes"))
         prob = np.zeros(len(ids))
         for s in meta["semillas"]:
             prob += lgb.Booster(model_file=str(version / f"modelo_s{s}.txt")).predict(X, num_threads=NUM_THREADS)
