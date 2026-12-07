@@ -1,16 +1,18 @@
 # Estado de la evaluación de faltantes
 
-Actualizado 2026-12-07 16:29:44 UTC.
+Actualizado 2026-12-07 16:34:44 UTC.
 
 Servicio de continuación: active (running).
 Tiempo restante: sin estimación confiable.
 
 ## Control A
 
-Última etapa completada: ninguna etapa registrada como completa.
-Estado: bootstrap en curso.
-Último hito del bootstrap: 16:29:30    B: entrenando con 201905-201910 para puntuar 201912.
-El cálculo de variables de 2019 ya terminó.
+Última etapa completada: bootstrap.
+Estado: exportar en curso.
+
+| Etapa | Segundos | Pico RSS (KiB) | Salida | Límite de 900 s |
+| --- | ---: | ---: | ---: | --- |
+| bootstrap | 7384.624 | 9287920 | 0 | — |
 
 ## Indicadores B
 
