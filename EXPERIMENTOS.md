@@ -151,3 +151,25 @@ baseline ya rinden; las ideas se midieron con ellos, sin retunear).
   todo en un mes con variables rotas. Por eso el pipeline tiene controles de entrada y alerta de cambio de score.
 - **El tiempo también decide.** Varias ideas que empataban (modelo fino, zLightGBM, comité) costaban 1,4 a 3,5 veces
   más y comían el margen contra los 15 minutos.
+
+## Evaluación de faltantes
+
+Se comparó el manejo nativo de faltantes de LightGBM con dos alternativas: agregar indicadores de ausencia e imputar
+con Ridge cinco variables afectadas por roturas, conservando los indicadores. El experimento usó *walk-forward* de
+junio a octubre de 2019, cinco semillas y el mismo muestreo por mes y semilla para las variantes. Se evaluó el ensamble
+con el corte fijo del pipeline. El diseño y el código están en la
+[rama de faltantes](https://github.com/sgonzalezr96/dmeyf-pipeline-churn/tree/d252e1bae5395eb30e1a0dcaca6267ac566d61b8/experimentos/missings).
+
+| Variables | Variante | Diferencia media de ganancia por mes | Meses ganados | AUC medio (control → variante) |
+|---|---|---:|---:|---:|
+| Crudas | Indicadores | −0,88 M | 1 de 5 | 0,93555 → 0,93549 |
+| Crudas | Ridge | −0,88 M | 3 de 5 | 0,93555 → 0,93529 |
+| Rankeadas | Indicadores | +0,22 M | 1 de 5 | 0,93431 → 0,93429 |
+| Rankeadas | Ridge | +0,88 M | 2 de 5 | 0,93431 → 0,93420 |
+
+**Decisión:** se mantiene el tratamiento original. Ninguna variante ganó en al menos cuatro meses ni superó el ruido
+pareado entre semillas, que fue de 3,3 a 4,1 M según la comparación.
+
+**Prueba operativa de 2020:** el control completó enero a junio en 309–326 segundos por mes, incluido el reporte.
+La variante con indicadores completó enero en 387 segundos y se interrumpió en febrero. La prueba operativa con Ridge
+quedó pendiente.
