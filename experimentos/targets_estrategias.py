@@ -22,7 +22,7 @@ from churn.config import CFG, NUM_THREADS, P, rango, sumar
 from churn.datos import archivo_historia, cargar_variables
 from churn.db import get_meta
 from churn.estrategias import Estrategia, construir_dataset, entrenar_modelos
-from churn.ganancia import curva
+from churn.ganancia import auc, curva
 from churn.lab import ganancia_en, log
 from targets import B2, B3, clase_tres_meses
 
@@ -105,9 +105,10 @@ def evaluar(con, estrategia, mes, meses, paquete, fraccion):
     features, modelos = paquete
     ids, X, _ = cargar_variables(estrategia.tipo, [mes], features=features)
     clientes = ids["numero_de_cliente"].to_numpy()
-    baja2 = np.isin(clientes, clientes_mes(con, sumar(mes, 1))) & ~np.isin(
-        clientes, clientes_mes(con, sumar(mes, 2)),
-    )
+    presente1 = np.isin(clientes, clientes_mes(con, sumar(mes, 1)))
+    presente2 = np.isin(clientes, clientes_mes(con, sumar(mes, 2)))
+    baja2 = presente1 & ~presente2
+    baja1_o_baja2 = ~(presente1 & presente2)
     envios = round(fraccion * len(clientes))
     for variante, (boosters, segundos_entrenar) in modelos.items():
         inicio = perf_counter()
@@ -117,7 +118,9 @@ def evaluar(con, estrategia, mes, meses, paquete, fraccion):
         yield {
             "estrategia": estrategia.nombre, "variante": variante, "mes": mes,
             "meses_train": " ".join(map(str, meses)), "envios": envios, "baja2": int(baja2.sum()),
-            "ganancia_fija": ganancia, "semillas": " ".join(map(str, boosters)),
+            "ganancia_fija": ganancia, "auc_baja2": auc(baja2, score),
+            "auc_baja1_o_baja2": auc(baja1_o_baja2, score),
+            "semillas": " ".join(map(str, boosters)),
             "segundos_entrenar": segundos_entrenar, "segundos_predecir": perf_counter() - inicio,
         }
 
