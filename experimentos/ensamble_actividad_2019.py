@@ -1,4 +1,4 @@
-"""Explora si un modelo de actividad aporta señal al ranking de B, solo con 2019."""
+"""Explora si un modelo de actividad aporta señal al ranking de B."""
 import argparse
 from pathlib import Path
 
@@ -63,7 +63,8 @@ def medir_mes(con, estrategia, mes, fraccion):
         seleccion = np.argsort(-score, kind="stable")[:k]
         aciertos = int(baja2[seleccion].sum())
         ganancia = aciertos * G_BAJA2 + (k - aciertos) * G_OTRO
-        resultados.append({"mes": mes, "variante": nombre, "envios": k, "baja2_contactadas": aciertos,
+        resultados.append({"mes": mes, "mes_con_clase": sumar(mes, 2), "variante": nombre,
+                           "envios": k, "baja2_contactadas": aciertos,
                            "ganancia_fija": ganancia, "auc_baja2": auc(baja2, score),
                            "cambiados_vs_b": len(np.setdiff1d(seleccion, seleccion_base)),
                            "variables_aux": len(reducidas)})
@@ -76,6 +77,8 @@ def medir_mes(con, estrategia, mes, fraccion):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, required=True)
+    parser.add_argument("--meses", nargs="+", type=int, choices=rango(201906, 202004),
+                        default=rango(201906, 201910))
     args = parser.parse_args()
     cfg = dict(CFG["estrategias"]["B"])
     cfg["semillas"] = cfg["semillas"][:3]
@@ -85,8 +88,8 @@ def main():
         if fraccion is None:
             raise ValueError("Falta la fracción de envíos")
         log(f"B y auxiliar con las mismas {len(estrategia.semillas)} semillas")
-        for mes in rango(201906, 201910):
-            medir_mes(con, estrategia, mes, fraccion).to_csv(salida, header=mes == 201906, index=False)
+        for i, mes in enumerate(sorted(set(args.meses))):
+            medir_mes(con, estrategia, mes, fraccion).to_csv(salida, header=i == 0, index=False)
             salida.flush()
 
 
